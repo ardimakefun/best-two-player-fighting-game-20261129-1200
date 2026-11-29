@@ -362,7 +362,7 @@ function applyShotMode(game) {
     // (terhuyung ke belakang, lengan terlempar), kombo 3 → HUD "3 HITS".
     game.shotZoom = 1.9;
     game.shotZoomX = 590;
-    game.shotZoomY = 490;
+    game.shotZoomY = 495;
     jaka.x = 540;
     sinta.x = 740;
     jaka.facing = 1;
