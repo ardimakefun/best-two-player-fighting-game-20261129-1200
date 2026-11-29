@@ -38,7 +38,8 @@ export const MOVE_LIST = {
     },
     special: {
       key: 'special', name: 'Selendang Senja', startup: 14, active: 8, recovery: 20,
-      range: 260, dmg: 15, chip: 2, hitstop: 12, knockback: 10, lunge: 0,
+      range: 260, // projectile: jarak tempuh maksimum dari titik lepas (ditegakkan di combat.js)
+      dmg: 15, chip: 2, hitstop: 12, knockback: 10, lunge: 0,
       kind: 'projectile', meterCost: 50, cooldown: 240,
     },
   },

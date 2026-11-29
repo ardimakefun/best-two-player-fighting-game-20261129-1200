@@ -27,8 +27,8 @@ Tanpa numpad: `,` `.` `/` = serang P2, Right Shift = special P2. Enter: mulai. H
 ## Sistem
 
 - **Best-of-3**, timer 60 detik, pip kemenangan, KO slow-mo 0,25× + "K.O." + shake, layar pemenang + statistik + rematch instan.
-- **Meter spesial** (emas, di bawah health bar): terisi saat menyerang (+8/hit), kena pukul (+4), block (+3). 50% = jurus special — Jaka: Cakar Senja 3-hit 16 dmg; Sinta: projectile selendang 15 dmg, cooldown 4 detik.
-- **Kombo counter** (jendela 12 frame), **chip damage** saat block (1–2 HP), **block spark biru**, **hitstop** 4–12 frame, **hit spark** warna karakter di titik kontak, **screen shake**, **flash putih**, **debu** dash/mendarat.
+- **Meter spesial** (emas, di bawah health bar): terisi saat menyerang (+8/hit), kena pukul (+4), block (+3). 50% = jurus special — Jaka: Cakar Senja 3-hit 16 dmg; Sinta: projectile selendang 15 dmg, terbang 260 px lalu hilang, cooldown 4 detik.
+- **Kombo counter** (jendela 12 frame), **chip damage** saat block (1–2 HP), **block spark biru + label "BLOCK"**, **hitstop** 4–12 frame, **hit spark** warna karakter di titik kontak, **screen shake**, **flash terang** (warna petarung tetap terjaga), **debu** dash/mendarat.
 - **Audio synth WebAudio** (tanpa file): thump, tak block, whoosh special, boom KO, loop pentatonik pelan.
 
 ## Struktur source

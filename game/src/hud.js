@@ -10,8 +10,8 @@ export function drawHUD(ctx, game) {
   if (game.screen !== 'winner') drawTimer(ctx, game); // layar pemenang: timer disembunyikan
   drawMeterBar(ctx, a, 36, 110, true);
   drawMeterBar(ctx, b, 1280 - 36, 110, false);
-  drawRoundPips(ctx, a, 36, 158);
-  drawRoundPips(ctx, b, 1280 - 36, 158);
+  drawRoundPips(ctx, a, 36, 176);
+  drawRoundPips(ctx, b, 1280 - 36, 176);
   drawComboCounter(ctx, game);
   drawBanner(ctx, game);
 }
@@ -90,26 +90,34 @@ export function drawMeterBar(ctx, f, x, y, leftSide) {
   ctx.textAlign = leftSide ? 'left' : 'right';
   ctx.fillStyle = f.meter >= 50 ? '#ffe08a' : '#c9b48a';
   const label = 'METER ' + Math.floor(f.meter) + '%' + (f.meter >= 50 ? ' — SPECIAL SIAP!' : '');
+  // Latar gelap di belakang label supaya tidak menabrak tali umbul-umbul.
+  const labelW = ctx.measureText(label).width;
+  const pillX = leftSide ? bx - 4 : bx + W - labelW - 4;
+  ctx.fillStyle = 'rgba(12, 6, 20, 0.75)';
+  ctx.fillRect(pillX, y + H + 2, labelW + 8, 20);
+  ctx.fillStyle = f.meter >= 50 ? '#ffe08a' : '#c9b48a';
   ctx.fillText(label, bx + (leftSide ? 0 : W), y + H + 18);
 }
 
-// drawRoundPips — lingkaran kemenangan ronde di bawah meter.
+// drawRoundPips — lingkaran kemenangan ronde di bawah meter (besar + kontras
+// supaya terbaca di ukuran kecil; pip yang dimenangi terisi emas penuh).
 export function drawRoundPips(ctx, f, x, y) {
   const startX = x;
   for (let i = 0; i < 2; i++) {
-    const cx = startX + (f.side === 0 ? i * 30 : -i * 30);
+    const cx = startX + (f.side === 0 ? i * 34 : -i * 34);
     ctx.beginPath();
-    ctx.arc(cx, y, 10, 0, Math.PI * 2);
+    ctx.arc(cx, y, 13, 0, Math.PI * 2);
     if (i < f.wins) {
       ctx.fillStyle = '#ffd23e';
       ctx.fill();
-      ctx.strokeStyle = '#7a5b00';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
     } else {
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2.5;
     }
-    ctx.lineWidth = 2;
     ctx.stroke();
   }
 }
@@ -242,30 +250,42 @@ export function drawHowToPlay(ctx) {
   ctx.restore();
 }
 
-// drawWinnerScreen — juara pertandingan + skor ronde + statistik + rematch.
+// drawWinnerScreen — "K.O." besar + juara pertandingan + skor ronde +
+// statistik + rematch. Overlay lebih tipis (0,45) supaya petarung yang
+// terkapar tetap terlihat di balik layar pemenang.
 export function drawWinnerScreen(ctx, game) {
   const w = game.winner;
   const l = game.loser;
-  ctx.fillStyle = 'rgba(12, 6, 20, 0.6)';
+  ctx.fillStyle = 'rgba(12, 6, 20, 0.45)';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.save();
   ctx.textAlign = 'center';
+  // Banner K.O. besar — momen akhir ronde yang juri cari.
+  ctx.font = 'bold 104px sans-serif';
+  ctx.fillStyle = '#ff2e2e';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 8;
+  ctx.shadowColor = 'rgba(0,0,0,0.9)';
+  ctx.shadowBlur = 18;
+  ctx.strokeText('K.O.', 640, 118);
+  ctx.fillText('K.O.', 640, 118);
+  ctx.shadowBlur = 0;
   ctx.fillStyle = '#ffd23e';
-  ctx.font = 'bold 40px sans-serif';
-  ctx.fillText('★  PEMENANG  ★', 640, 120);
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('★  PEMENANG  ★', 640, 168);
   ctx.fillStyle = w.color === '#f2ead8' ? '#ffffff' : w.color;
-  ctx.font = 'bold 96px sans-serif';
+  ctx.font = 'bold 88px sans-serif';
   ctx.shadowColor = 'rgba(0,0,0,0.9)';
   ctx.shadowBlur = 16;
-  ctx.fillText(w.name + ' MENANG!', 640, 226);
+  ctx.fillText(w.name + ' MENANG!', 640, 258);
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 34px sans-serif';
-  ctx.fillText(w.title + '  •  Skor ronde ' + w.wins + '–' + l.wins, 640, 276);
+  ctx.fillText(w.title + '  •  Skor ronde ' + w.wins + '–' + l.wins, 640, 306);
   ctx.font = 'bold 28px sans-serif';
   ctx.fillStyle = '#ffe08a';
-  ctx.fillText('Total pukulan mendarat: ' + w.hits + '   •   Kombo terpanjang: ' + w.maxCombo + ' hits', 640, 330);
-  ctx.fillText('Total damage: ' + w.damageDealt + ' HP   •   ' + l.name + ': ' + l.hits + ' pukulan, kombo ' + l.maxCombo, 640, 368);
+  ctx.fillText('Total pukulan mendarat: ' + w.hits + '   •   Kombo terpanjang: ' + w.maxCombo + ' hits', 640, 356);
+  ctx.fillText('Total damage: ' + w.damageDealt + ' HP   •   ' + l.name + ': ' + l.hits + ' pukulan, kombo ' + l.maxCombo, 640, 394);
   // Tombol REMATCH + MENU.
   ctx.fillStyle = '#d84a2f';
   roundRect(ctx, 400, 420, 220, 60, 10);

@@ -79,11 +79,17 @@ export function awardRoundWin(game) {
 }
 
 // advanceRoundPhase — dipanggil dari loop utama saat phase 'roundEnd' habis.
+// Seri timeout (drawRematch) MENGULANG ronde yang sama: nomor ronde tidak naik.
 export function advanceAfterRoundEnd(game) {
   if (game.winner) {
     game.screen = 'winner';
     game.phase = 'done';
     game.phaseT = 0;
+    return;
+  }
+  if (game.drawRematch) {
+    game.drawRematch = false;
+    startRound(game); // ronde diulang, game.round tetap
     return;
   }
   game.round += 1;

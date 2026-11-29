@@ -23,9 +23,14 @@ export function spawnHitSpark(list, x, y, color, dmg) {
   }
 }
 
-// spawnBlockSpark — spark block biru-putih, kecil, + teks BLOCK digambar HUD.
+// spawnBlockSpark — spark block biru-putih, kecil, + label "BLOCK" yang naik
+// dan memudar supaya block terbaca sebagai block di screenshot statis.
 export function spawnBlockSpark(list, x, y) {
   list.push({ kind: 'star', x, y, life: 10, maxLife: 10, color: '#7fd4ff', size: 16 });
+  list.push({
+    kind: 'label', text: 'BLOCK', x, y: y - 34,
+    life: 26, maxLife: 26, color: '#bfe9ff', size: 24,
+  });
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
     list.push({
@@ -61,6 +66,7 @@ export function updateParticles(list) {
       if (p.kind === 'shard') p.vy += 0.25;
       if (p.kind === 'dust') { p.vx *= 0.96; p.size += 0.3; }
     }
+    if (p.kind === 'label') p.y -= 0.6; // label BLOCK naik pelan
     if (p.kind === 'ring') p.size += 7;
   }
   for (let i = list.length - 1; i >= 0; i--) {
@@ -103,6 +109,17 @@ export function drawParticles(ctx, list) {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
+    } else if (p.kind === 'label') {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha * 1.5);
+      ctx.font = 'bold ' + p.size + 'px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(6, 20, 40, 0.9)';
+      ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
       ctx.restore();
     }
   }

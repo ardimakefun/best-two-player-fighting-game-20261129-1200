@@ -8,7 +8,8 @@ export function createFeel() {
     shakeMag: 0,       // kekuatan shake saat ini
     shakeT: 0,         // frame shake tersisa
     slowmo: 1,         // pengali kecepatan (1 normal, 0.25 saat KO)
-    slowmoT: 0,        // frame slow-mo tersisa
+    slowmoT: 0,        // frame slow-mo tersisa (dihitung waktu nyata, 60/detik)
+    slowmoTick: 0,     // penghitung tick untuk skip 3 dari 4 tick saat slow-mo
   };
 }
 
@@ -23,10 +24,14 @@ export function applyScreenShake(feel, magnitude) {
   feel.shakeT = 12;
 }
 
-// startKOSlowMo — 0,25x selama 72 frame (1,2 detik) + "K.O." + shake.
+// startKOSlowMo — 0,25x selama 72 frame waktu nyata (1,2 detik) + "K.O." + shake.
+// slowmoT dihitung per tick waktu nyata (updateFeel dipanggil tiap tick 60 fps
+// di stepGame), sementara dunia hanya maju 1 dari 4 tick — jadi 72 frame di sini
+// benar-benar 1,2 detik, bukan 72 tick dunia.
 export function startKOSlowMo(feel) {
   feel.slowmo = 0.25;
   feel.slowmoT = 72;
+  feel.slowmoTick = 0;
 }
 
 // updateFeel — majukan timer feel; kembalikan pengali waktu frame ini.

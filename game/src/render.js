@@ -20,11 +20,26 @@ function limb(ctx, x1, y1, x2, y2, w, color) {
   ctx.stroke();
 }
 
+// mixWhite — campur warna hex ke arah putih (amt 0..1): flash kena pukul
+// tetap terang TAPI identitas warna petarung terjaga (Jaka tetap merah bata,
+// Sinta tetap gading/teal) — tidak lagi serba-putih seperti sebelumnya.
+function mixWhite(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.round(((n >> 16) & 255) + (255 - ((n >> 16) & 255)) * amt);
+  const g = Math.round(((n >> 8) & 255) + (255 - ((n >> 8) & 255)) * amt);
+  const b = Math.round((n & 255) + (255 - (n & 255)) * amt);
+  return `rgb(${r},${g},${b})`;
+}
+
 // drawFighter — satu pendekar di posisi (f.x, GROUND_Y - f.y).
 export function drawFighter(ctx, f, frame) {
   const flash = f.flash > 0;
   const pal = flash
-    ? { main: '#ffffff', dark: '#ffffff', accent: '#ffffff', skin: '#ffffff', cloth: '#ffffff' }
+    ? {
+        main: mixWhite(f.color, 0.55), dark: mixWhite(f.dark, 0.55),
+        accent: mixWhite(f.accent, 0.45), skin: mixWhite(f.skin, 0.5),
+        cloth: mixWhite(f.cloth, 0.55),
+      }
     : { main: f.color, dark: f.dark, accent: f.accent, skin: f.skin, cloth: f.cloth };
   const dir = f.facing;
   const feetY = GROUND_Y - f.y;
@@ -291,6 +306,24 @@ function drawKnockedOut(ctx, f, pal, feetY) {
 
 // drawProjectile — pita selendang teal terbang dengan jejak cahaya.
 export function drawProjectile(ctx, p) {
+  // Jejak: segmen pita yang memudar di belakang kepala (dari p.trail).
+  if (p.trail && p.trail.length > 2) {
+    for (let i = 2; i < p.trail.length; i++) {
+      const a = 1 - i / p.trail.length;
+      const tp = p.trail[i];
+      const prev = p.trail[i - 1];
+      ctx.save();
+      ctx.globalAlpha = a * 0.55;
+      ctx.strokeStyle = '#7fe0d4';
+      ctx.lineWidth = 2 + 8 * a;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(prev.x, prev.y);
+      ctx.lineTo(tp.x, tp.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
   ctx.save();
   ctx.translate(p.x, p.y);
   const dir = p.vx > 0 ? 1 : -1;
@@ -319,10 +352,19 @@ export function drawProjectile(ctx, p) {
 
 // drawWorld — satu frame penuh: stage, petarung, projectile, partikel, HUD,
 // lalu layar judul / how-to / pemenang / jeda bila aktif.
+// Mode ?shot= boleh memakai zoom kamera (game.shotZoom, pusat shotZoomX/Y):
+// hanya dunia (stage + petarung + projectile + partikel) yang di-zoom, HUD
+// dan layar judul/pemenang tetap ukuran penuh.
 export function drawWorld(ctx, game) {
   ctx.save();
-  const off = game.frozen ? { x: 0, y: 0 } : { x: 0, y: 0 };
-  ctx.translate(off.x, off.y);
+  if (game.shotZoom) {
+    const z = game.shotZoom;
+    const cx = game.shotZoomX ?? 640;
+    const cy = game.shotZoomY ?? 500;
+    ctx.translate(cx, cy);
+    ctx.scale(z, z);
+    ctx.translate(-cx, -cy);
+  }
   drawGelanggangSenja(ctx, game.frame);
   // Petarung belakang dulu (yang kalah / lebih jauh) supaya overlap benar.
   const [a, b] = game.fighters;

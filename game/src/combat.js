@@ -131,16 +131,22 @@ export function checkKO(loser, winner, game) {
   playKO(game.audio);
 }
 
-// spawnSpecialProjectile — Selendang Senja Sinta: pita teal terbang menyeberang.
+// spawnSpecialProjectile — Selendang Senja Sinta: pita teal terbang sejauh
+// range (260 px dari titik lepas) lalu hilang — bukan selebar arena.
 export function spawnSpecialProjectile(owner, game) {
+  const def = getMove(owner.key, 'special');
+  const startX = owner.x + owner.facing * 60;
   game.projectiles.push({
-    x: owner.x + owner.facing * 60,
+    x: startX,
     y: 600 - owner.y - owner.height * 0.55,
     vx: owner.facing * 9,
     owner,
     dmg: 15,
     chip: 2,
     t: 0,
+    startX,
+    range: def ? def.range : 260,
+    trail: [], // jejak posisi sebelumnya, digambar render.js
   });
   playSpecial(game.audio);
 }
@@ -151,6 +157,10 @@ export function updateProjectiles(game) {
   for (const p of game.projectiles) {
     p.t += 1;
     p.x += p.vx;
+    if (p.trail) {
+      p.trail.unshift({ x: p.x, y: p.y });
+      if (p.trail.length > 12) p.trail.pop();
+    }
     const target = foe(p);
     const blocked = target.blocking && target.facing === -p.owner.facing && target.onGround;
     const hitX = Math.abs(p.x - target.x) < target.width / 2 + 12;
@@ -170,7 +180,8 @@ export function updateProjectiles(game) {
         playPunch(game.audio, p.dmg);
       }
     }
-    if (p.x < -40 || p.x > 1320 || p.t > 300) p.dead = true;
+    // Mati di dinding arena, setelah 300 frame, atau setelah menempuh range.
+    if (p.x < -40 || p.x > 1320 || p.t > 300 || Math.abs(p.x - p.startX) >= p.range) p.dead = true;
   }
   game.projectiles = game.projectiles.filter((p) => !p.dead);
 }

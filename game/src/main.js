@@ -130,9 +130,16 @@ export function switchScreen(game, screen) {
 // stepGame — satu tick 60 fps.
 function stepGame(game) {
   game.frame += 1;
-  updateFeel(game.feel);
+  const timeScale = updateFeel(game.feel);
   if (game.screen !== 'fight' || game.paused || game.showHelp) return;
   if (game.feel.hitstop > 0) return; // hitstop: dunia beku, spark tetap tampil
+  // KO slow-mo 0,25x (nyata): dunia — petarung, projectile, partikel, fase —
+  // hanya maju 1 dari 4 tick, sementara timer feel (slowmoT, hitstop) tetap
+  // jalan per tick waktu nyata. Jadi KO berjalan seperempat kecepatan.
+  if (timeScale < 1) {
+    game.feel.slowmoTick += 1;
+    if (game.feel.slowmoTick % 4 !== 0) return;
+  }
 
   // Animasi HP red-chip menyusul HP asli.
   for (const f of game.fighters) {
@@ -173,11 +180,13 @@ function stepGame(game) {
     return;
   }
   if (game.phase === 'ko') {
-    // Slow-mo KO: dunia jalan 0,25x — majukan partikel pelan, lalu selesai.
+    // Slow-mo KO 0,25x selama 72 frame waktu nyata (1,2 detik): dunia maju
+    // 1 dari 4 tick (lihat stepGame), jadi fase ini selesai saat slow-mo habis
+    // (slowmoT <= 0). Batas phaseT 90 hanya pengaman bila slow-mo tak aktif.
     game.phaseT += 1;
     game.banner = 'K.O.';
-    if (game.phaseT % 4 === 0) updateParticles(game.particles);
-    if (game.phaseT >= 90) {
+    updateParticles(game.particles);
+    if (game.phaseT >= 90 || game.feel.slowmoT <= 0) {
       game.banner = '';
       awardRoundWin(game);
     }
@@ -332,8 +341,9 @@ function applyShotMode(game) {
 
   if (shot === 'title') {
     game.screen = 'title';
-    jaka.x = 300;
-    sinta.x = 980;
+    // Petarung di tepi luar supaya tidak tertutup blok teks kontrol tengah.
+    jaka.x = 210;
+    sinta.x = 1070;
     jaka.facing = 1;
     sinta.facing = -1;
     return;
@@ -346,9 +356,14 @@ function applyShotMode(game) {
   game.round = 1;
 
   if (shot === 'cover') {
-    // COVER: Sinta tendangan bangau (medium, active) mengenai Jaka yang block.
-    jaka.x = 560;
-    sinta.x = 700;
+    // COVER: kamera lebih dekat (zoom 1,4x ke tengah arena) + petarung rapat
+    // (jarak 200 px) supaya keduanya besar dan tendangan + spark terbaca di 300 px.
+    // Sinta tendangan bangau (medium, active) mengenai Jaka yang block.
+    game.shotZoom = 1.4;
+    game.shotZoomX = 640;
+    game.shotZoomY = 500;
+    jaka.x = 540;
+    sinta.x = 740;
     jaka.facing = 1;
     sinta.facing = -1;
     jaka.hp = 82; jaka.hpShown = 82; jaka.meter = 55;
@@ -360,38 +375,56 @@ function applyShotMode(game) {
     sinta.state = 'attack';
     sinta.combo = 2;
     sinta.comboT = 12;
-    spawnBlockSpark(game.particles, 596, 470);
-    spawnHitSpark(game.particles, 596, 470, '#7fe0d4', 8);
+    // Titik kontak: ujung kaki Sinta menyentuh sisi kanan Jaka.
+    spawnBlockSpark(game.particles, 590, 480);
+    spawnHitSpark(game.particles, 590, 480, '#7fe0d4', 8);
     return;
   }
 
   if (shot === 'special') {
-    // SPECIAL: Selendang Senja Sinta terbang, Jaka kena, kombo 3 HITS.
-    jaka.x = 820;
-    sinta.x = 420;
+    // SPECIAL: Selendang Senja baru saja lepas — Sinta dalam pose melepas
+    // (special, active), projectile di tengah jalan dengan trail, Jaka BLOCK
+    // (bukan flash putih) supaya tetap merah bata dan pembeda warna terjaga.
+    // Jarak rapat (240 px) + zoom 1,25x supaya momennya dinamis, bukan netral.
+    game.shotZoom = 1.25;
+    game.shotZoomX = 600;
+    game.shotZoomY = 500;
+    game.timerFrames = 41 * 60;
+    jaka.x = 720;
+    sinta.x = 480;
     jaka.facing = -1;
     sinta.facing = 1;
     jaka.hp = 61; jaka.hpShown = 61; jaka.meter = 70;
     sinta.hp = 94; sinta.hpShown = 94; sinta.meter = 50;
-    jaka.state = 'hit';
-    jaka.flash = 3;
+    jaka.state = 'block';
+    jaka.blocking = true;
     const def = getMove('sinta', 'special');
     sinta.attack = { key: 'special', def, t: def.startup + 2, hitDone: true };
     sinta.state = 'attack';
     sinta.combo = 3;
     sinta.comboT = 12;
     sinta.maxCombo = 3;
+    // Trail di belakang projectile (posisi 9 px/frame ke arah Sinta).
+    const trail = [];
+    for (let i = 1; i <= 12; i++) {
+      trail.push({ x: 610 - 9 * i, y: 470 + Math.sin((12 - i) * 0.4) * 6 });
+    }
     game.projectiles = [{
-      x: 640, y: 470, vx: 9, owner: sinta, dmg: 15, chip: 2, t: 12,
+      x: 610, y: 470, vx: 9, owner: sinta, dmg: 15, chip: 2, t: 12,
+      startX: 540, range: 260, trail,
     }];
-    spawnHitSpark(game.particles, 780, 470, '#7fe0d4', 15);
+    spawnBlockSpark(game.particles, 682, 470);
     return;
   }
 
   if (shot === 'ko') {
-    // KO: Jaka juara 2-0, Sinta terkapar, statistik + REMATCH.
-    jaka.x = 520;
-    sinta.x = 820;
+    // KO: Jaka juara 2-0, Sinta terkapar lebih ke tengah + zoom ringan supaya
+    // tubuh yang jatuh terbaca di balik layar pemenang (lihat hud.js: K.O.).
+    game.shotZoom = 1.15;
+    game.shotZoomX = 640;
+    game.shotZoomY = 520;
+    jaka.x = 500;
+    sinta.x = 780;
     jaka.facing = 1;
     sinta.facing = -1;
     jaka.hp = 34; jaka.hpShown = 34;
