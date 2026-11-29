@@ -387,38 +387,36 @@ function applyShotMode(game) {
   }
 
   if (shot === 'special') {
-    // SPECIAL: Selendang Senja baru saja lepas — Sinta dalam pose melepas
-    // (special, active), projectile di tengah jalan dengan trail, Jaka BLOCK
-    // (bukan flash putih) supaya tetap merah bata dan pembeda warna terjaga.
-    // Jarak rapat (240 px) + zoom 1,25x supaya momennya dinamis, bukan netral.
+    // SPECIAL v2: Cakar Senja Jaka MENDARAT di Sinta (bukan lagi Sinta
+    // special + Jaka block — shot lama mengulang komposisi cover v1).
+    // Jaka (slash, active) + Sinta 'hit' terhuyung; busur cakar + spark
+    // besar (dmg 16) + label "16 DMG". Zoom 1,25x ke titik kontak (590,510).
     game.shotZoom = 1.25;
     game.shotZoomX = 600;
     game.shotZoomY = 500;
     game.timerFrames = 41 * 60;
-    jaka.x = 720;
-    sinta.x = 480;
-    jaka.facing = -1;
-    sinta.facing = 1;
-    jaka.hp = 61; jaka.hpShown = 61; jaka.meter = 70;
-    sinta.hp = 94; sinta.hpShown = 94; sinta.meter = 50;
-    jaka.state = 'block';
-    jaka.blocking = true;
-    const def = getMove('sinta', 'special');
-    sinta.attack = { key: 'special', def, t: def.startup + 2, hitDone: true };
-    sinta.state = 'attack';
-    sinta.combo = 3;
-    sinta.comboT = 12;
-    sinta.maxCombo = 3;
-    // Trail di belakang projectile (posisi 9 px/frame ke arah Sinta).
-    const trail = [];
-    for (let i = 1; i <= 12; i++) {
-      trail.push({ x: 610 - 9 * i, y: 470 + Math.sin((12 - i) * 0.4) * 6 });
-    }
-    game.projectiles = [{
-      x: 610, y: 470, vx: 9, owner: sinta, dmg: 15, chip: 2, t: 12,
-      startX: 540, range: 260, trail,
-    }];
-    spawnBlockSpark(game.particles, 682, 470);
+    jaka.x = 480;
+    sinta.x = 720;
+    jaka.facing = 1;
+    sinta.facing = -1;
+    jaka.hp = 88; jaka.hpShown = 88; jaka.meter = 50;
+    sinta.hp = 61; sinta.hpShown = 61; sinta.meter = 70;
+    jaka.state = 'attack';
+    jaka.blocking = false;
+    sinta.state = 'hit';
+    sinta.blocking = false;
+    const def = getMove('jaka', 'special');
+    jaka.attack = { key: 'special', def, t: def.startup + 2, hitDone: true };
+    jaka.combo = 2;
+    jaka.comboT = 12;
+    jaka.maxCombo = 2;
+    sinta.combo = 0;
+    sinta.comboT = 0;
+    // Titik kontak: busur cakar di jaka.x + 110 = 590, y = 600 - 148*0,6 = 511.
+    // dmg 16 → bintang BESAR (size 34, 14 serpihan, particles.js).
+    spawnHitSpark(game.particles, 590, 510, '#ffb347', 16);
+    // Label damage: Cakar Senja = 16 dmg (moves.js:22).
+    game.particles.push({ kind: 'label', text: '16 DMG', x: 590, y: 465, life: 26, maxLife: 26, color: '#ffd23e', size: 28 });
     return;
   }
 
@@ -428,7 +426,7 @@ function applyShotMode(game) {
     game.shotZoom = 1.15;
     game.shotZoomX = 640;
     game.shotZoomY = 520;
-    jaka.x = 500;
+    jaka.x = 300;
     sinta.x = 780;
     jaka.facing = 1;
     sinta.facing = -1;

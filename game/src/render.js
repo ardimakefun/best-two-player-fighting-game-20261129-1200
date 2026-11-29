@@ -10,15 +10,6 @@ import { movePhase } from './moves.js';
 
 const GROUND_Y = 600;
 
-function limb(ctx, x1, y1, x2, y2, w, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = w;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
-}
 // taperedLimb — anggota badan terisi meruncing (pangkal w1 → ujung w2),
 // ujung membulat, tanpa random. outline opsional: hanya garis di 2 sisi panjang.
 function taperedLimb(ctx, x1, y1, x2, y2, w1, w2, color, outline) {
@@ -60,6 +51,17 @@ function filledTorso(ctx, hipX, hipY, topX, topY, wHip, wTop, color, outline) {
   ctx.lineTo(hipX - nx * wHip, hipY - ny * wHip);
   ctx.closePath();
   ctx.fill();
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = shade(color, 0.35);
+  ctx.beginPath();
+  ctx.moveTo(hipX - nx * wHip * 0.5, hipY - ny * wHip * 0.5);
+  ctx.lineTo(topX - nx * wTop * 0.5, topY - ny * wTop * 0.5);
+  ctx.lineTo(topX - nx * wTop, topY - ny * wTop);
+  ctx.lineTo(hipX - nx * wHip, hipY - ny * wHip);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
   if (outline) {
     ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.lineJoin = 'round';
     ctx.stroke();
@@ -75,6 +77,19 @@ function mixWhite(hex, amt) {
   const r = Math.round(((n >> 16) & 255) + (255 - ((n >> 16) & 255)) * amt);
   const g = Math.round(((n >> 8) & 255) + (255 - ((n >> 8) & 255)) * amt);
   const b = Math.round((n & 255) + (255 - (n & 255)) * amt);
+  return `rgb(${r},${g},${b})`;
+}
+
+// shade — campur warna ke arah hitam (amt 0..1): bayangan dua-tone.
+function shade(color, amt) {
+  let r, g, b;
+  if (color[0] === '#') {
+    const n = parseInt(color.slice(1), 16);
+    r = (n >> 16) & 255; g = (n >> 8) & 255; b = n & 255;
+  } else {
+    [r, g, b] = color.match(/\d+/g).map(Number);
+  }
+  r = Math.round(r * (1 - amt)); g = Math.round(g * (1 - amt)); b = Math.round(b * (1 - amt));
   return `rgb(${r},${g},${b})`;
 }
 
@@ -113,18 +128,18 @@ export function drawFighter(ctx, f, frame) {
   const kneeY = feetY - h * 0.2 + crouch / 2;
   if (f.state === 'jump') {
     // Kaki terlipat saat lompat.
-    taperedLimb(ctx, hipX, hipY, hipX + dir * 18, feetY - h * 0.14, 16, 11, pal.cloth);
-    taperedLimb(ctx, hipX + dir * 18, feetY - h * 0.14, hipX + dir * 30, feetY - h * 0.05, 11, 8, pal.skin);
-    taperedLimb(ctx, hipX, hipY, hipX - dir * 14, feetY - h * 0.16, 16, 11, pal.dark);
-    taperedLimb(ctx, hipX - dir * 14, feetY - h * 0.16, hipX - dir * 26, feetY - h * 0.08, 11, 8, pal.skin);
+    taperedLimb(ctx, hipX, hipY, hipX + dir * 18, feetY - h * 0.14, 18, 12, pal.cloth);
+    taperedLimb(ctx, hipX + dir * 18, feetY - h * 0.14, hipX + dir * 30, feetY - h * 0.05, 12, 9, pal.skin);
+    taperedLimb(ctx, hipX, hipY, hipX - dir * 14, feetY - h * 0.16, 18, 12, pal.dark);
+    taperedLimb(ctx, hipX - dir * 14, feetY - h * 0.16, hipX - dir * 26, feetY - h * 0.08, 12, 9, pal.skin);
   } else if (f.attack && (f.attack.def.kind === 'kick' || f.attack.def.kind === 'spin')) {
     // Tendangan: kaki depan terentang ke arah lawan (Sinta medium/heavy).
     const ext = attackExtension(f);
     const kickY = feetY - h * 0.55;
-    taperedLimb(ctx, hipX, hipY, backKneeX, kneeY, 16, 11, pal.dark);
-    taperedLimb(ctx, backKneeX, kneeY, backFootX, feetY, 11, 8, pal.skin);
-    taperedLimb(ctx, hipX, hipY, hipX + dir * (30 + ext * 95), kickY - ext * 10, 17, 12, pal.cloth);
-    taperedLimb(ctx, hipX + dir * (30 + ext * 95), kickY - ext * 10, hipX + dir * (44 + ext * 118), kickY - ext * 14, 12, 8, pal.skin);
+    taperedLimb(ctx, hipX, hipY, backKneeX, kneeY, 18, 12, pal.dark);
+    taperedLimb(ctx, backKneeX, kneeY, backFootX, feetY, 12, 9, pal.skin);
+    taperedLimb(ctx, hipX, hipY, hipX + dir * (30 + ext * 95), kickY - ext * 10, 19, 13, pal.cloth);
+    taperedLimb(ctx, hipX + dir * (30 + ext * 95), kickY - ext * 10, hipX + dir * (44 + ext * 118), kickY - ext * 14, 13, 9, pal.skin);
     // Busur gerak: jejak ayunan kaki saat tendangan terentang penuh.
     if (ext > 0.6) {
       const a0 = dir > 0 ? -0.9 : Math.PI - 0.15;
@@ -146,10 +161,10 @@ export function drawFighter(ctx, f, frame) {
     // Selendang Sinta berkibar saat tendangan.
     if (f.key === 'sinta') drawSash(ctx, hipX, hipY, dir, frame, pal);
   } else {
-    taperedLimb(ctx, hipX, hipY, frontKneeX, kneeY, 16, 11, pal.cloth);
-    taperedLimb(ctx, frontKneeX, kneeY, frontFootX, feetY, 11, 8, pal.skin);
-    taperedLimb(ctx, hipX, hipY, backKneeX, kneeY, 16, 11, pal.dark);
-    taperedLimb(ctx, backKneeX, kneeY, backFootX, feetY, 11, 8, pal.skin);
+    taperedLimb(ctx, hipX, hipY, frontKneeX, kneeY, 18, 12, pal.cloth);
+    taperedLimb(ctx, frontKneeX, kneeY, frontFootX, feetY, 12, 9, pal.skin);
+    taperedLimb(ctx, hipX, hipY, backKneeX, kneeY, 18, 12, pal.dark);
+    taperedLimb(ctx, backKneeX, kneeY, backFootX, feetY, 12, 9, pal.skin);
   }
 
   // --- BADAN (torso) ---
@@ -196,9 +211,11 @@ export function drawFighter(ctx, f, frame) {
     ctx.arc(headX - dir * 8, headY + crouch - 18, 9, 0, Math.PI * 2);
     ctx.fill();
   }
-  // Mata (garis tegas ke arah lawan).
+  // Mata (dua, tegas ke arah lawan) + mulut.
   ctx.fillStyle = '#14101c';
-  ctx.fillRect(headX + dir * 5 - 2, headY + crouch - 4, 6, 4);
+  ctx.fillRect(headX + dir * 2 - 2, headY + crouch - 4, 5, 4);
+  ctx.fillRect(headX + dir * 10 - 2, headY + crouch - 4, 5, 4);
+  ctx.fillRect(headX + dir * 4, headY + crouch + 8, 8, 2);
 
   // Efek special Jaka: busur cakar oranye di depan tangan.
   if (f.attack && f.attack.def.kind === 'slash' && movePhase(f.attack.def, f.attack.t) === 'active') {
