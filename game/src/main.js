@@ -356,28 +356,33 @@ function applyShotMode(game) {
   game.round = 1;
 
   if (shot === 'cover') {
-    // COVER: kamera lebih dekat (zoom 1,4x ke tengah arena) + petarung rapat
-    // (jarak 200 px) supaya keduanya besar dan tendangan + spark terbaca di 300 px.
-    // Sinta tendangan bangau (medium, active) mengenai Jaka yang block.
-    game.shotZoom = 1.4;
-    game.shotZoomX = 640;
-    game.shotZoomY = 500;
+    // COVER v2: pukulan MENDARAT, bukan block. Zoom 1,9x ke titik kontak
+    // (590,490) — Sinta ~200 px di cover juri 768 px, Jaka ~169 px.
+    // Tendangan bangau Sinta (medium, active) mengenai Jaka yang 'hit'
+    // (terhuyung ke belakang, lengan terlempar), kombo 3 → HUD "3 HITS".
+    game.shotZoom = 1.9;
+    game.shotZoomX = 590;
+    game.shotZoomY = 490;
     jaka.x = 540;
     sinta.x = 740;
     jaka.facing = 1;
     sinta.facing = -1;
-    jaka.hp = 82; jaka.hpShown = 82; jaka.meter = 55;
+    jaka.hp = 76; jaka.hpShown = 76; jaka.meter = 55;
     sinta.hp = 88; sinta.hpShown = 88; sinta.meter = 40;
-    jaka.state = 'block';
-    jaka.blocking = true;
+    jaka.state = 'hit';
+    jaka.blocking = false;
     const def = getMove('sinta', 'medium');
     sinta.attack = { key: 'medium', def, t: def.startup + 1, hitDone: true };
     sinta.state = 'attack';
-    sinta.combo = 2;
+    sinta.combo = 3;
     sinta.comboT = 12;
-    // Titik kontak: ujung kaki Sinta menyentuh sisi kanan Jaka.
-    spawnBlockSpark(game.particles, 590, 480);
-    spawnHitSpark(game.particles, 590, 480, '#7fe0d4', 8);
+    // Titik kontak: ujung kaki Sinta = 740 - (44 + 118) = 578, y ~503.
+    // dmg 14 → bintang BESAR (size 34, 14 serpihan, particles.js).
+    // Argumen ini visual saja: pose staged + frozen + hitDone, tidak
+    // mengubah damage game (HP di atas ditulis eksplisit).
+    spawnHitSpark(game.particles, 580, 500, '#7fe0d4', 14);
+    // Label damage: satu tendangan medium = 8 dmg (moves.js: Tendangan Bangau).
+    game.particles.push({ kind: 'label', text: '8 DMG', x: 580, y: 455, life: 26, maxLife: 26, color: '#ffd23e', size: 28 });
     return;
   }
 
