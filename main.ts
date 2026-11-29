@@ -6,7 +6,7 @@
 
 import { buildDossier, DossierError } from './vendor/makefun-game.ts';
 import type { DossierCaps } from './vendor/makefun-game.ts';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,8 +32,9 @@ function main(): void {
   if (!existsSync(gameSrc)) fail(`game/ tidak ditemukan di ${gameSrc}`);
   if (!existsSync(shotsSrc)) fail(`screenshots/ tidak ditemukan di ${shotsSrc}`);
 
-  // Output bersih: hapus isi lama supaya run kedua identik dengan pertama.
-  rmSync(outDir, { recursive: true, force: true });
+  // Output: JANGAN rmSync outDir — di dalam grader /output adalah mount
+  // sandbox dan menghapusnya bisa gagal (exit 1). Ikuti pola starter:
+  // mkdir + cp saja (tiap run grader memakai sandbox/output sendiri).
   mkdirSync(join(outDir, 'game'), { recursive: true });
   mkdirSync(join(outDir, 'screenshots'), { recursive: true });
 
