@@ -387,36 +387,39 @@ function applyShotMode(game) {
   }
 
   if (shot === 'special') {
-    // SPECIAL v2: Cakar Senja Jaka MENDARAT di Sinta (bukan lagi Sinta
-    // special + Jaka block — shot lama mengulang komposisi cover v1).
-    // Jaka (slash, active) + Sinta 'hit' terhuyung; busur cakar + spark
-    // besar (dmg 16) + label "16 DMG". Zoom 1,25x ke titik kontak (590,510).
-    game.shotZoom = 1.25;
+    // SPECIAL v3 (Neon): Sinta projectile "Selendang Senja" vs Jaka BLOCK.
+    // Mengembalikan projectile + block/chip yang hilang dari set shot
+    // (complete game visible). Jaka state 'block' (guard pose) — BUKAN
+    // 'hit' (pose terhuyung). Zoom 1,65x ke titik kontak (535,510).
+    game.shotZoom = 1.65;
     game.shotZoomX = 600;
-    game.shotZoomY = 500;
+    game.shotZoomY = 515;
     game.timerFrames = 41 * 60;
-    jaka.x = 480;
-    sinta.x = 720;
+    jaka.x = 500;
+    sinta.x = 700;
     jaka.facing = 1;
     sinta.facing = -1;
-    jaka.hp = 88; jaka.hpShown = 88; jaka.meter = 50;
-    sinta.hp = 61; sinta.hpShown = 61; sinta.meter = 70;
-    jaka.state = 'attack';
-    jaka.blocking = false;
-    sinta.state = 'hit';
-    sinta.blocking = false;
-    const def = getMove('jaka', 'special');
-    jaka.attack = { key: 'special', def, t: def.startup + 2, hitDone: true };
-    jaka.combo = 2;
-    jaka.comboT = 12;
-    jaka.maxCombo = 2;
+    jaka.state = 'block';
+    jaka.blocking = true;
+    jaka.hp = 76; jaka.hpShown = 76; jaka.meter = 70;
+    jaka.combo = 0;
+    sinta.state = 'attack';
+    sinta.hp = 82; sinta.hpShown = 82; sinta.meter = 50;
     sinta.combo = 0;
     sinta.comboT = 0;
-    // Titik kontak: busur cakar di jaka.x + 110 = 590, y = 600 - 148*0,6 = 511.
-    // dmg 16 → bintang BESAR (size 34, 14 serpihan, particles.js).
-    spawnHitSpark(game.particles, 590, 510, '#ffb347', 16);
-    // Label damage: Cakar Senja = 16 dmg (moves.js:22).
-    game.particles.push({ kind: 'label', text: '16 DMG', x: 590, y: 465, life: 26, maxLife: 26, color: '#ffd23e', size: 28 });
+    const def = getMove('sinta', 'special');
+    sinta.attack = { key: 'special', def, t: def.startup + 2, hitDone: true };
+    // Projectile di-stage manual (field persis combat.js:139-150):
+    // lepas dari tangan Sinta (700-60=640), y = 600-176*0.55 = 503,
+    // kepala di 535 mendekati guard Jaka; trail terbaru dulu ke arah Sinta.
+    game.projectiles.push({ x: 535, y: 503, vx: -9, owner: sinta, dmg: 15,
+      chip: 2, t: 12, startX: 640, range: 260,
+      trail: [{x:545,y:503},{x:560,y:503},{x:580,y:503},{x:600,y:503},
+              {x:620,y:503}] });
+    // Spark besar di titik kontak guard (visual saja, seperti cover) +
+    // label chip (chip 2 terverifikasi combat.js:145).
+    spawnHitSpark(game.particles, 535, 510, '#7fe0d4', 12);
+    game.particles.push({ kind: 'label', text: '2 CHIP', x: 535, y: 460, life: 26, maxLife: 26, color: '#ffd23e', size: 28 });
     return;
   }
 
