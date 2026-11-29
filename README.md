@@ -1,8 +1,8 @@
 # SILAT SENJA — Duel Dua Pendekar
 
-[![rank](https://make.fun/c/best-two-player-fighting-game-20261129-1200/badge/ardimakefun/best-two-player-fighting-game-20261129-1200/rank.svg)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
-[![reward](https://make.fun/c/best-two-player-fighting-game-20261129-1200/badge/ardimakefun/best-two-player-fighting-game-20261129-1200/reward.svg)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
-[![competition](https://make.fun/c/best-two-player-fighting-game-20261129-1200/badge/ardimakefun/best-two-player-fighting-game-20261129-1200/competition.svg)](https://make.fun/c/best-two-player-fighting-game-20261129-1200)
+[![make.fun rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/ardimakefun/best-two-player-fighting-game-20261129-1200/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![make.fun reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/ardimakefun/best-two-player-fighting-game-20261129-1200/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![make.fun](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_campaign=best-two-player-fighting-game-20261129-1200)
 
 Game fighting 2 pemain di satu keyboard, bertema pencak silat Indonesia — dibuat untuk bounty [Make the best two-player fighting game](https://make.fun/c/best-two-player-fighting-game-20261129-1200) ($100, top 50).
 
