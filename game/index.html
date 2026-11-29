@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SILAT SENJA — Duel Dua Pendekar</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #120a1c; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  #wrap { width: 1280px; max-width: 100vw; }
+  canvas { display: block; width: 100%; height: auto; background: #1d1230; cursor: pointer; }
+  #hint { color: #c9b48a; font: 14px sans-serif; text-align: center; padding: 8px 0 0; margin: 0; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <p id="hint">SILAT SENJA — Duel Dua Pendekar &middot; P1: A/D/W/S + F/G/H/T &middot; P2: Panah + Numpad 1/2/3/0 (atau , . / Shift) &middot; Enter: mulai &middot; H: cara main &middot; P: jeda &middot; M: bisu</p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
